@@ -9,10 +9,27 @@ Write-up: [OutsideIn: Locking Administrators Out of Your Process on Windows 11](
 ## Usage
 
 ```
-OutsideIn run <program> [arguments...]   start a program tamper-protected (no admin needed)
-OutsideIn probe <pid>                    show a process's protection and what you may open
-OutsideIn ifeo on|off <image.exe>        protect every launch of an image name (needs admin)
+Usage: OutsideIn [--help] {ifeo,probe,run}
+
+Optional arguments:
+  -h, --help  shows help message and exits
+
+Subcommands:
+  ifeo       Protect every launch of an image name (needs admin)
+  probe      Show a process's protection and what you may open
+  run        Start a program tamper-protected (no admin needed)
 ```
+
+For example:
+
+```
+OutsideIn run notepad.exe
+OutsideIn probe 1234
+OutsideIn ifeo on notepad.exe
+OutsideIn ifeo off notepad.exe
+```
+
+Every command has its own `--help`, like `OutsideIn run --help`.
 
 ## Requirements
 
