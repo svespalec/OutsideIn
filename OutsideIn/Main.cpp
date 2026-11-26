@@ -106,9 +106,32 @@ bool OsiIfeo(bool Enable, std::string_view Image)
 		Image.remove_prefix(Slash + 1);
 	}
 
+	const std::string Key = std::format("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\{}", Image);
+
 	//
-	// TODO: set AntiTamperOptions under the image's IFEO key, or delete it when turning it off
+	// Turning it off only deletes our value, the key might hold other options for that image
 	//
+	LSTATUS Status = Enable
+		? RegSetKeyValueA(
+			  HKEY_LOCAL_MACHINE, Key.c_str(), ANTI_TAMPER_OPTIONS, REG_QWORD, &ANTI_TAMPER_OPTIONS_ENABLE, sizeof(ANTI_TAMPER_OPTIONS_ENABLE))
+		: RegDeleteKeyValueA(
+			  HKEY_LOCAL_MACHINE, Key.c_str(), ANTI_TAMPER_OPTIONS);
+
+	if (!Enable && Status == ERROR_FILE_NOT_FOUND)
+	{
+		//
+		// It was never on for this image, so there's nothing to remove
+		//
+		Status = ERROR_SUCCESS;
+	}
+
+	if (Status != ERROR_SUCCESS)
+	{
+		std::println("Registry update failed with error {}: {}", Status, std::system_category().message(Status));
+		return false;
+	}
+
+	std::println("AntiTamperOptions {} for {}, applies to processes started from now on", Enable ? "set" : "removed", Image);
 
 	return true;
 }
