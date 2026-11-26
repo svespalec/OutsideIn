@@ -158,7 +158,6 @@ bool OsiRun(const std::vector<std::string>& Command)
 	//
 	const ACCESS_MASK Access = OsiGrantedAccess(Process.hProcess);
 
-	std::println("");
 	std::println("[INFO] Started it as pid {} with the anti-tamper attribute", Process.dwProcessId);
 	std::println("[INFO] Our handle to it has access {:#x}, {}", Access, Access == ANTI_TAMPER_CREATOR_ACCESS ? "as expected (its creator only gets terminate, suspend and query)" : "which isn't what a protected process gives its creator");
 	std::println("");
