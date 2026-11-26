@@ -1,7 +1,7 @@
 #pragma once
 
 //
-// None of this is in the SDK, the values come from ntoskrnl and KernelBase 10.0.26100.9974
+// FYI, none of this is in the SDK. The values come from ntoskrnl and KernelBase 10.0.26100.9974
 //
 
 //
@@ -43,7 +43,7 @@ constexpr auto TokenTamperInstanceSid = static_cast<TOKEN_INFORMATION_CLASS>(55)
 constexpr auto TokenTamperSuiteSid = static_cast<TOKEN_INFORMATION_CLASS>(56);
 
 //
-// What an open fails with when the anti-tamper check is what refused it, instead of the usual STATUS_ACCESS_DENIED
+// What a handle open fails with when the anti-tamper check is what refused it, instead of the usual STATUS_ACCESS_DENIED
 //
 constexpr auto STATUS_ANTI_TAMPER_DENIED = static_cast<NTSTATUS>(0xC00001C0);
 

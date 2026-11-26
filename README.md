@@ -43,3 +43,17 @@ Open the folder in Visual Studio 2026 and build, or from a developer prompt:
 cmake -B out
 cmake --build out --config Release
 ```
+
+## Disclaimer
+
+This is personal research done on my own time. It has nothing to do with my employer and doesn't represent them.
+
+It's here for research and for the people defending against it. I don't condone using it for malware, cheats or anything else malicious, and what you do with it is on you.
+
+## Credit
+
+If you use this code or the technique anywhere (a project, a tool, a post, a video, a talk), credit [svespalec](https://github.com/svespalec) and link back to this repo or the write-up.
+
+## License
+
+[MIT](LICENSE)

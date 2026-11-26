@@ -66,7 +66,7 @@ HANDLE OsiOpenProcessToken(DWORD Pid)
 	if (const HANDLE Process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, Pid))
 	{
 		//
-		// Limited query is all this takes, and that stays open to everyone even on a protected process
+		// Limited query is all this takes, and that stays open to everyone even on a protected process!
 		//
 		OpenProcessToken(Process, TOKEN_QUERY, &Token);
 		CloseHandle(Process);
@@ -139,6 +139,7 @@ bool OsiEnableDebugPrivilege()
 	// This succeeds even when we don't hold the privilege, only the last error says if it really got enabled
 	//
 	AdjustTokenPrivileges(Token, FALSE, &Privileges, 0, nullptr, nullptr);
+
 	const bool Enabled = GetLastError() == ERROR_SUCCESS;
 
 	CloseHandle(Token);
