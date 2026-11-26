@@ -165,7 +165,7 @@ bool OsiIfeo(bool Enable, std::string_view Image)
 	//
 	// Turning it off only deletes our value, the key might hold other options for that image
 	//
-	LSTATUS Status = Enable
+	const LSTATUS Status = Enable
 		? RegSetKeyValueA(
 			  HKEY_LOCAL_MACHINE, Key.c_str(), ANTI_TAMPER_OPTIONS, REG_QWORD, &ANTI_TAMPER_OPTIONS_ENABLE, sizeof(ANTI_TAMPER_OPTIONS_ENABLE))
 		: RegDeleteKeyValueA(
@@ -174,9 +174,10 @@ bool OsiIfeo(bool Enable, std::string_view Image)
 	if (!Enable && Status == ERROR_FILE_NOT_FOUND)
 	{
 		//
-		// It was never on for this image, so there's nothing to remove
+		// It was never on for this image, so say that instead of pretending we removed something
 		//
-		Status = ERROR_SUCCESS;
+		std::println("AntiTamperOptions isn't set for {}, so there's nothing to turn off", Image);
+		return true;
 	}
 
 	if (Status != ERROR_SUCCESS)
