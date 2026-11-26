@@ -1,21 +1,14 @@
 #include <cstdlib>
+#include <exception>
 #include <print>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <vector>
 #include <Windows.h>
+#include <argparse/argparse.hpp>
 #include "AntiTamper.hpp"
 #include "Utils/Utils.hpp"
-
-bool OsiUsage()
-{
-	std::println("OutsideIn run <program> [arguments...]   start a program tamper-protected (no admin needed)");
-	std::println("OutsideIn probe <pid>                    show a process's protection and what you may open");
-	std::println("OutsideIn ifeo on|off <image.exe>        protect every launch of an image name (needs admin)");
-
-	return false;
-}
 
 DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROCESS_INFORMATION* Process)
 {
@@ -57,13 +50,13 @@ DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROC
 	return Error;
 }
 
-bool OsiRun(char** Argv)
+bool OsiRun(const std::string& Program)
 {
-	const std::string Application = OsiFindExecutable(Argv[2]);
+	const std::string Application = OsiFindExecutable(Program.c_str());
 
 	if (Application.empty())
 	{
-		std::println("Couldn't find '{}'", Argv[2]);
+		std::println("Couldn't find '{}'", Program);
 		return false;
 	}
 
@@ -88,14 +81,8 @@ bool OsiRun(char** Argv)
 	return true;
 }
 
-bool OsiProbe(char** Argv)
+bool OsiProbe(DWORD Pid)
 {
-	char* End = nullptr;
-	const DWORD Pid = strtoul(Argv[2], &End, 10);
-
-	if (Pid == 0 || *End != '\0')
-		return OsiUsage();
-
 	//
 	// TODO: show if it's protected and which access rights we can still open it with
 	//
@@ -103,17 +90,8 @@ bool OsiProbe(char** Argv)
 	return true;
 }
 
-bool OsiIfeo(char** Argv)
+bool OsiIfeo(bool Enable, std::string_view Image)
 {
-	const std::string_view Mode = Argv[2];
-
-	if (Mode != "on" && Mode != "off")
-		return OsiUsage();
-
-	const bool Enable = Mode == "on";
-
-	std::string_view Image = Argv[3];
-
 	if (const size_t Slash = Image.find_last_of("\\/"); Slash != std::string_view::npos)
 	{
 		//
@@ -131,18 +109,50 @@ bool OsiIfeo(char** Argv)
 
 bool OsiInitialize(int Argc, char** Argv)
 {
-	const std::string_view Command = Argc > 1 ? Argv[1] : "";
+	argparse::ArgumentParser Parser("OutsideIn", "", argparse::default_arguments::help);
 
-	if (Command == "run" && Argc >= 3)
-		return OsiRun(Argv);
+	argparse::ArgumentParser Run("run", "", argparse::default_arguments::help);
+	Run.add_description("Start a program tamper-protected (no admin needed)");
+	Run.add_argument("command").help("the program to start, followed by its arguments").remaining().nargs(argparse::nargs_pattern::at_least_one);
 
-	if (Command == "probe" && Argc == 3)
-		return OsiProbe(Argv);
+	argparse::ArgumentParser Probe("probe", "", argparse::default_arguments::help);
+	Probe.add_description("Show a process's protection and what you may open");
+	Probe.add_argument("pid").help("id of the process to look at").scan<'u', DWORD>();
 
-	if (Command == "ifeo" && Argc == 4)
-		return OsiIfeo(Argv);
+	argparse::ArgumentParser Ifeo("ifeo", "", argparse::default_arguments::help);
+	Ifeo.add_description("Protect every launch of an image name (needs admin)");
+	Ifeo.add_argument("mode").help("on or off").choices("on", "off");
+	Ifeo.add_argument("image").help("image name, like notepad.exe");
 
-	return OsiUsage();
+	Parser.add_subparser(Run);
+	Parser.add_subparser(Probe);
+	Parser.add_subparser(Ifeo);
+
+	try
+	{
+		Parser.parse_args(Argc, Argv);
+	}
+	catch (const std::exception& Error)
+	{
+		std::println("{}", Error.what());
+		return false;
+	}
+
+	if (Parser.is_subcommand_used(Run))
+		return OsiRun(Run.get<std::vector<std::string>>("command").front());
+
+	if (Parser.is_subcommand_used(Probe))
+		return OsiProbe(Probe.get<DWORD>("pid"));
+
+	if (Parser.is_subcommand_used(Ifeo))
+		return OsiIfeo(Ifeo.get("mode") == "on", Ifeo.get("image"));
+
+	//
+	// No command given, so show what there is
+	//
+	std::print("{}", Parser.help().str());
+
+	return false;
 }
 
 int main(int Argc, char** Argv)
