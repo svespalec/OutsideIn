@@ -12,3 +12,13 @@ ACCESS_MASK OsiGrantedAccess(HANDLE Handle);
 // Full path of a program given as a path, a name on PATH or an App Paths name, empty if it's nowhere
 //
 std::string OsiFindExecutable(const char* Name);
+
+//
+// Opens another process's token for querying, null if we aren't allowed to
+//
+HANDLE OsiOpenProcessToken(DWORD Pid);
+
+//
+// A SID stored in a token as text, or "none" if the token doesn't have one for that class
+//
+std::string OsiTokenSid(HANDLE Token, TOKEN_INFORMATION_CLASS Class);

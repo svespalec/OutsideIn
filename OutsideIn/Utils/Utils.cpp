@@ -1,4 +1,5 @@
 #include "Utils.hpp"
+#include <sddl.h>
 #include <winternl.h>
 
 #pragma comment(lib, "ntdll.lib")
@@ -46,4 +47,43 @@ std::string OsiFindExecutable(const char* Name)
 	}
 
 	return {};
+}
+
+HANDLE OsiOpenProcessToken(DWORD Pid)
+{
+	HANDLE Token = nullptr;
+
+	if (const HANDLE Process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, Pid))
+	{
+		//
+		// Limited query is all this takes, and that stays open to everyone even on a protected process
+		//
+		OpenProcessToken(Process, TOKEN_QUERY, &Token);
+		CloseHandle(Process);
+	}
+
+	return Token;
+}
+
+std::string OsiTokenSid(HANDLE Token, TOKEN_INFORMATION_CLASS Class)
+{
+	//
+	// These classes hand back a pointer followed by the SID it points to
+	//
+	struct
+	{
+		PSID Sid;
+		BYTE Data[SECURITY_MAX_SID_SIZE];
+	} Info{};
+
+	DWORD Length = 0;
+	char* Text = nullptr;
+
+	if (!GetTokenInformation(Token, Class, &Info, sizeof(Info), &Length) || !Info.Sid || !ConvertSidToStringSidA(Info.Sid, &Text))
+		return "none";
+
+	const std::string Sid = Text;
+	LocalFree(Text);
+
+	return Sid;
 }
