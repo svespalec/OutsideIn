@@ -7,6 +7,7 @@
 #include <system_error>
 #include <vector>
 #include <Windows.h>
+#include <ShlObj.h>
 #include <argparse/argparse.hpp>
 #include "AntiTamper.hpp"
 #include "Utils/Utils.hpp"
@@ -181,6 +182,12 @@ bool OsiInitialize(int Argc, char** Argv)
 	if (!OsiIsFeaturePresent())
 	{
 		std::println("This Windows build doesn't have OutsideIn, it needs Windows 11 24H2 or newer updated to September 2026 or later");
+		return false;
+	}
+
+	if (Parser.is_subcommand_used(Ifeo) && !IsUserAnAdmin())
+	{
+		std::println("ifeo writes under HKLM, so it has to be run from an elevated prompt");
 		return false;
 	}
 
