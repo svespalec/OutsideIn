@@ -44,8 +44,11 @@ DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROC
 	// The attribute is the only special part, after that it's a completely normal CreateProcessA
 	//
 	const bool Created =
-		UpdateProcThreadAttribute(Attributes, 0, PROC_THREAD_ATTRIBUTE_ANTI_TAMPER, &Policy, sizeof(Policy), nullptr, nullptr) &&
-		CreateProcessA(Application, CommandLine, nullptr, nullptr, FALSE, EXTENDED_STARTUPINFO_PRESENT, nullptr, nullptr, &Startup.StartupInfo, Process);
+		UpdateProcThreadAttribute(
+			Attributes, 0, PROC_THREAD_ATTRIBUTE_ANTI_TAMPER, &Policy, sizeof(Policy), nullptr, nullptr) &&
+		CreateProcessA(
+			Application, CommandLine, nullptr, nullptr, FALSE, EXTENDED_STARTUPINFO_PRESENT, nullptr, nullptr, &Startup.StartupInfo, Process
+		);
 
 	const DWORD Error = Created ? ERROR_SUCCESS : GetLastError();
 
