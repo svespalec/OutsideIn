@@ -11,6 +11,17 @@
 #include "AntiTamper.hpp"
 #include "Utils/Utils.hpp"
 
+bool OsiIsFeaturePresent()
+{
+	ULONG Protected = 0;
+	DWORD Length = 0;
+
+	//
+	// Builds without the feature don't know this token class, so asking about our own token is enough to tell
+	//
+	return GetTokenInformation(GetCurrentProcessToken(), TokenIsTamperProtected, &Protected, sizeof(Protected), &Length);
+}
+
 DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROCESS_INFORMATION* Process)
 {
 	//
@@ -164,6 +175,12 @@ bool OsiInitialize(int Argc, char** Argv)
 	catch (const std::exception& Error)
 	{
 		std::println("{}", Error.what());
+		return false;
+	}
+
+	if (!OsiIsFeaturePresent())
+	{
+		std::println("This Windows build doesn't have OutsideIn, it needs Windows 11 24H2 or newer updated to September 2026 or later");
 		return false;
 	}
 
