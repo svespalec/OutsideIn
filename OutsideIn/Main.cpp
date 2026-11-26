@@ -218,6 +218,11 @@ bool OsiIfeo(bool Enable, std::string_view Image)
 
 bool OsiInitialize(int Argc, char** Argv)
 {
+	//
+	// Leave an empty line first so nothing we print is glued to the prompt
+	//
+	std::println("");
+
 	argparse::ArgumentParser Parser("OutsideIn", "", argparse::default_arguments::help);
 
 	argparse::ArgumentParser Run("run", "", argparse::default_arguments::help);
