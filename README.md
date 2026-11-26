@@ -2,9 +2,11 @@
 
 Proof of concept for OutsideIn, an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. No driver, no admin rights and no code signing needed.
 
-![System Informer running as admin failing to read the memory of a protected process](Assets/SystemInformer.png)
-
 Write-up: [OutsideIn: Locking Administrators Out of Your Process on Windows 11](https://vespalec.com/blog/outside-in)
+
+## Demo
+
+![System Informer running as admin failing to read the memory of a protected process](Assets/SystemInformer.png)
 
 ## Usage
 
