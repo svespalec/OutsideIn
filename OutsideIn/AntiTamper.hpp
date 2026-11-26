@@ -34,3 +34,12 @@ static_assert(sizeof(ANTI_TAMPER_POLICY) == 28);
 //
 constexpr char ANTI_TAMPER_OPTIONS[] = "AntiTamperOptions";
 constexpr ULONGLONG ANTI_TAMPER_OPTIONS_ENABLE = 1;
+
+//
+// Token information classes that came with the feature, they say if a process is protected and who it is
+// Windows builds without the feature reject them, which makes for an easy way to check if it's there
+//
+constexpr auto TokenIsTamperProtected = static_cast<TOKEN_INFORMATION_CLASS>(53);
+constexpr auto TokenTamperAppSid = static_cast<TOKEN_INFORMATION_CLASS>(54);
+constexpr auto TokenTamperInstanceSid = static_cast<TOKEN_INFORMATION_CLASS>(55);
+constexpr auto TokenTamperSuiteSid = static_cast<TOKEN_INFORMATION_CLASS>(56);
