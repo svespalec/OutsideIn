@@ -47,27 +47,3 @@ std::string OsiFindExecutable(const char* Name)
 
 	return {};
 }
-
-char* OsiSkipArguments(char* CommandLine, int Count)
-{
-	for (; Count > 0; --Count)
-	{
-		bool Quoted = false;
-
-		//
-		// An argument runs until the first space that isn't inside quotes
-		//
-		while (*CommandLine && (Quoted || (*CommandLine != ' ' && *CommandLine != '\t')))
-		{
-			if (*CommandLine == '"')
-				Quoted = !Quoted;
-
-			++CommandLine;
-		}
-
-		while (*CommandLine == ' ' || *CommandLine == '\t')
-			++CommandLine;
-	}
-
-	return CommandLine;
-}

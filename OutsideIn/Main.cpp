@@ -1,5 +1,6 @@
 #include <cstdlib>
 #include <exception>
+#include <format>
 #include <print>
 #include <string>
 #include <string_view>
@@ -50,21 +51,26 @@ DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROC
 	return Error;
 }
 
-bool OsiRun(const std::string& Program)
+bool OsiRun(const std::vector<std::string>& Command)
 {
-	const std::string Application = OsiFindExecutable(Program.c_str());
+	const std::string Application = OsiFindExecutable(Command[0].c_str());
 
 	if (Application.empty())
 	{
-		std::println("Couldn't find '{}'", Program);
+		std::println("Couldn't find '{}'", Command[0]);
 		return false;
 	}
 
 	//
-	// Everything after "run" on our own command line is the child's command line, quotes and all
+	// Windows wants the child's arguments as one string, so glue them back together and quote the ones with spaces
 	//
+	std::string CommandLine;
+
+	for (const std::string& Argument : Command)
+		CommandLine += Argument.contains(' ') ? std::format("\"{}\" ", Argument) : Argument + " ";
+
 	PROCESS_INFORMATION Process{};
-	const DWORD Error = OsiCreateProtectedProcess(Application.c_str(), OsiSkipArguments(GetCommandLineA(), 2), &Process);
+	const DWORD Error = OsiCreateProtectedProcess(Application.c_str(), CommandLine.data(), &Process);
 
 	if (Error != ERROR_SUCCESS)
 	{
@@ -139,7 +145,7 @@ bool OsiInitialize(int Argc, char** Argv)
 	}
 
 	if (Parser.is_subcommand_used(Run))
-		return OsiRun(Run.get<std::vector<std::string>>("command").front());
+		return OsiRun(Run.get<std::vector<std::string>>("command"));
 
 	if (Parser.is_subcommand_used(Probe))
 		return OsiProbe(Probe.get<DWORD>("pid"));
