@@ -63,6 +63,105 @@ DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROC
 	return Error;
 }
 
+struct ACCESS_RIGHT
+{
+	ACCESS_MASK Mask;
+	const char* Name;
+};
+
+constexpr ACCESS_RIGHT ProcessRights[] =
+{
+	{ PROCESS_QUERY_LIMITED_INFORMATION, "QUERY_LIMITED_INFORMATION" },
+	{ PROCESS_QUERY_INFORMATION, "QUERY_INFORMATION" },
+	{ PROCESS_TERMINATE, "TERMINATE" },
+	{ PROCESS_SUSPEND_RESUME, "SUSPEND_RESUME" },
+	{ PROCESS_VM_READ, "VM_READ" },
+	{ PROCESS_VM_WRITE, "VM_WRITE" },
+	{ PROCESS_VM_OPERATION, "VM_OPERATION" },
+	{ PROCESS_CREATE_THREAD, "CREATE_THREAD" },
+	{ PROCESS_DUP_HANDLE, "DUP_HANDLE" },
+	{ PROCESS_SET_INFORMATION, "SET_INFORMATION" },
+	{ WRITE_DAC, "WRITE_DAC" }
+};
+
+constexpr ACCESS_RIGHT ThreadRights[] =
+{
+	{ THREAD_QUERY_LIMITED_INFORMATION, "QUERY_LIMITED_INFORMATION" },
+	{ THREAD_QUERY_INFORMATION, "QUERY_INFORMATION" },
+	{ THREAD_TERMINATE, "TERMINATE" },
+	{ THREAD_SUSPEND_RESUME, "SUSPEND_RESUME" },
+	{ THREAD_GET_CONTEXT, "GET_CONTEXT" },
+	{ THREAD_SET_CONTEXT, "SET_CONTEXT" },
+	{ THREAD_SET_INFORMATION, "SET_INFORMATION" },
+	{ THREAD_IMPERSONATE, "IMPERSONATE" }
+};
+
+void OsiPrintAccess(const char* Name, HANDLE Handle)
+{
+	if (Handle)
+	{
+		std::println("  {:<26} granted", Name);
+		CloseHandle(Handle);
+		return;
+	}
+
+	//
+	// The anti-tamper check has its own status code, so we can tell it apart from a normal access denied
+	//
+	std::println("  {:<26} {}", Name, RtlGetLastNtStatus() == STATUS_ANTI_TAMPER_DENIED ? "denied by anti-tamper" : "denied");
+}
+
+bool OsiProbe(DWORD Pid)
+{
+	const HANDLE Token = OsiOpenProcessToken(Pid);
+
+	if (!Token)
+	{
+		std::println("Couldn't open the token of process {}", Pid);
+		return false;
+	}
+
+	ULONG Protected = 0;
+	DWORD Length = 0;
+	GetTokenInformation(Token, TokenIsTamperProtected, &Protected, sizeof(Protected), &Length);
+
+	std::println("Process {} is {}", Pid, Protected ? "tamper protected" : "not tamper protected");
+
+	if (Protected)
+	{
+		//
+		// The app SID is the same for every launch of that file, the instance SID is different each time
+		//
+		std::println("  App SID       {}", OsiTokenSid(Token, TokenTamperAppSid));
+		std::println("  Instance SID  {}", OsiTokenSid(Token, TokenTamperInstanceSid));
+		std::println("  Suite SID     {}", OsiTokenSid(Token, TokenTamperSuiteSid));
+	}
+
+	CloseHandle(Token);
+
+	//
+	// SeDebugPrivilege normally gets an admin into any process, so turn it on to show it doesn't help here
+	//
+	const bool Debug = OsiEnableDebugPrivilege();
+
+	std::println("");
+	std::println("Opening process {} (elevated: {}, SeDebugPrivilege: {})", Pid, IsUserAnAdmin() ? "yes" : "no", Debug ? "yes" : "no");
+
+	for (const ACCESS_RIGHT& Right : ProcessRights)
+		OsiPrintAccess(Right.Name, OpenProcess(Right.Mask, FALSE, Pid));
+
+	if (const DWORD Tid = OsiFirstThread(Pid))
+	{
+		std::println("");
+		std::println("Opening thread {}", Tid);
+
+		for (const ACCESS_RIGHT& Right : ThreadRights)
+			OsiPrintAccess(Right.Name, OpenThread(Right.Mask, FALSE, Tid));
+	}
+
+	return true;
+}
+
 bool OsiRun(const std::vector<std::string>& Command)
 {
 	const std::string Application = OsiFindExecutable(Command[0].c_str());
@@ -95,15 +194,6 @@ bool OsiRun(const std::vector<std::string>& Command)
 
 	CloseHandle(Process.hThread);
 	CloseHandle(Process.hProcess);
-
-	return true;
-}
-
-bool OsiProbe(DWORD Pid)
-{
-	//
-	// TODO: show if it's protected and which access rights we can still open it with
-	//
 
 	return true;
 }
