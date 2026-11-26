@@ -191,6 +191,12 @@ bool OsiRun(const std::vector<std::string>& Command)
 
 	std::println("Started {} as pid {}", Application, Process.dwProcessId);
 	std::println("Access on the handle CreateProcessA gave back: {:#x}", OsiGrantedAccess(Process.hProcess));
+	std::println("");
+
+	//
+	// Now show what everyone else gets to do with it, us included
+	//
+	OsiProbe(Process.dwProcessId);
 
 	CloseHandle(Process.hThread);
 	CloseHandle(Process.hProcess);
