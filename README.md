@@ -6,7 +6,7 @@ Write-up: [OutsideIn: Locking Administrators Out of Your Process on Windows 11](
 
 ## Demo
 
-<video src="Assets/Demo.mp4" controls></video>
+https://github.com/user-attachments/assets/85684779-e7a2-4579-ac06-98e5da4e294d
 
 ## Usage
 
