@@ -1,5 +1,6 @@
 #include "Utils.hpp"
 #include <sddl.h>
+#include <TlHelp32.h>
 #include <winternl.h>
 
 #pragma comment(lib, "ntdll.lib")
@@ -86,4 +87,30 @@ std::string OsiTokenSid(HANDLE Token, TOKEN_INFORMATION_CLASS Class)
 	LocalFree(Text);
 
 	return Sid;
+}
+
+DWORD OsiFirstThread(DWORD Pid)
+{
+	const HANDLE Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+
+	if (Snapshot == INVALID_HANDLE_VALUE)
+		return 0;
+
+	THREADENTRY32 Entry{};
+	Entry.dwSize = sizeof(Entry);
+
+	DWORD Tid = 0;
+
+	//
+	// The snapshot holds every thread on the system, so walk it until one belongs to our process
+	//
+	for (BOOL More = Thread32First(Snapshot, &Entry); More && !Tid; More = Thread32Next(Snapshot, &Entry))
+	{
+		if (Entry.th32OwnerProcessID == Pid)
+			Tid = Entry.th32ThreadID;
+	}
+
+	CloseHandle(Snapshot);
+
+	return Tid;
 }

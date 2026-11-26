@@ -22,3 +22,8 @@ HANDLE OsiOpenProcessToken(DWORD Pid);
 // A SID stored in a token as text, or "none" if the token doesn't have one for that class
 //
 std::string OsiTokenSid(HANDLE Token, TOKEN_INFORMATION_CLASS Class);
+
+//
+// Id of the first thread we find in a process, 0 if there isn't one
+//
+DWORD OsiFirstThread(DWORD Pid);
