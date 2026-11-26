@@ -1,5 +1,5 @@
-#include "Rights.hpp"
-#include "Undocumented.hpp"
+#include "Structs/Rights.hpp"
+#include "Structs/Undocumented.hpp"
 #include "Utils/Utils.hpp"
 
 DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROCESS_INFORMATION* Process)

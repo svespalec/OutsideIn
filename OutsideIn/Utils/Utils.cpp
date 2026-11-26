@@ -1,5 +1,5 @@
 #include "Utils.hpp"
-#include "../Undocumented.hpp"
+#include "../Structs/Undocumented.hpp"
 
 #pragma comment(lib, "ntdll.lib")
 
