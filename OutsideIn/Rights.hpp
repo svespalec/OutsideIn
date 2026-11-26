@@ -1,7 +1,5 @@
 #pragma once
 
-#include <Windows.h>
-
 //
 // The access rights probe tries to open one at a time, with the names it prints for them
 //

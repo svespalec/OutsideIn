@@ -10,4 +10,5 @@ FetchContent_MakeAvailable(argparse)
 
 add_executable(OutsideIn OutsideIn/Main.cpp OutsideIn/Utils/Utils.cpp)
 target_compile_definitions(OutsideIn PRIVATE NOMINMAX)
+target_precompile_headers(OutsideIn PRIVATE OutsideIn/Pch/Pch.hpp)
 target_link_libraries(OutsideIn PRIVATE argparse::argparse)

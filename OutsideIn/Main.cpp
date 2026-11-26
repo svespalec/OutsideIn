@@ -1,14 +1,3 @@
-#include <cstdlib>
-#include <exception>
-#include <format>
-#include <print>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <vector>
-#include <Windows.h>
-#include <ShlObj.h>
-#include <argparse/argparse.hpp>
 #include "Rights.hpp"
 #include "Undocumented.hpp"
 #include "Utils/Utils.hpp"

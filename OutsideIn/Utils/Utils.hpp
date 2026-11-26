@@ -1,8 +1,5 @@
 #pragma once
 
-#include <string>
-#include <Windows.h>
-
 //
 // Whether this Windows build has the anti-tamper feature at all
 //

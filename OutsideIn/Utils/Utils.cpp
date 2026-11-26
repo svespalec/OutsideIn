@@ -1,7 +1,4 @@
 #include "Utils.hpp"
-#include <sddl.h>
-#include <TlHelp32.h>
-#include <winternl.h>
 #include "../Undocumented.hpp"
 
 #pragma comment(lib, "ntdll.lib")

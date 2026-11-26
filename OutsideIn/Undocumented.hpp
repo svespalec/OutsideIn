@@ -1,8 +1,5 @@
 #pragma once
 
-#include <Windows.h>
-#include <winternl.h>
-
 //
 // None of this is in the SDK, the values come from ntoskrnl and KernelBase 10.0.26100.9974
 //
