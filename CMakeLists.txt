@@ -3,6 +3,7 @@ project(OutsideIn LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 include(FetchContent)
 FetchContent_Declare(argparse GIT_REPOSITORY https://github.com/p-ranav/argparse GIT_TAG v3.2)
