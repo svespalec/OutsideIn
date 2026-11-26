@@ -10,6 +10,7 @@
 #include <ShlObj.h>
 #include <argparse/argparse.hpp>
 #include "AntiTamper.hpp"
+#include "Rights.hpp"
 #include "Utils/Utils.hpp"
 
 bool OsiIsFeaturePresent()
@@ -62,39 +63,6 @@ DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROC
 
 	return Error;
 }
-
-struct ACCESS_RIGHT
-{
-	ACCESS_MASK Mask;
-	const char* Name;
-};
-
-constexpr ACCESS_RIGHT ProcessRights[] =
-{
-	{ PROCESS_QUERY_LIMITED_INFORMATION, "QUERY_LIMITED_INFORMATION" },
-	{ PROCESS_QUERY_INFORMATION, "QUERY_INFORMATION" },
-	{ PROCESS_TERMINATE, "TERMINATE" },
-	{ PROCESS_SUSPEND_RESUME, "SUSPEND_RESUME" },
-	{ PROCESS_VM_READ, "VM_READ" },
-	{ PROCESS_VM_WRITE, "VM_WRITE" },
-	{ PROCESS_VM_OPERATION, "VM_OPERATION" },
-	{ PROCESS_CREATE_THREAD, "CREATE_THREAD" },
-	{ PROCESS_DUP_HANDLE, "DUP_HANDLE" },
-	{ PROCESS_SET_INFORMATION, "SET_INFORMATION" },
-	{ WRITE_DAC, "WRITE_DAC" }
-};
-
-constexpr ACCESS_RIGHT ThreadRights[] =
-{
-	{ THREAD_QUERY_LIMITED_INFORMATION, "QUERY_LIMITED_INFORMATION" },
-	{ THREAD_QUERY_INFORMATION, "QUERY_INFORMATION" },
-	{ THREAD_TERMINATE, "TERMINATE" },
-	{ THREAD_SUSPEND_RESUME, "SUSPEND_RESUME" },
-	{ THREAD_GET_CONTEXT, "GET_CONTEXT" },
-	{ THREAD_SET_CONTEXT, "SET_CONTEXT" },
-	{ THREAD_SET_INFORMATION, "SET_INFORMATION" },
-	{ THREAD_IMPERSONATE, "IMPERSONATE" }
-};
 
 void OsiPrintAccess(const char* Name, HANDLE Handle)
 {
