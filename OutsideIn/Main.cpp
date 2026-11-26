@@ -9,8 +9,8 @@
 #include <Windows.h>
 #include <ShlObj.h>
 #include <argparse/argparse.hpp>
-#include "AntiTamper.hpp"
 #include "Rights.hpp"
+#include "Undocumented.hpp"
 #include "Utils/Utils.hpp"
 
 bool OsiIsFeaturePresent()
