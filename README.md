@@ -6,7 +6,7 @@ Write-up: [OutsideIn: Locking Administrators Out of Your Process on Windows 11](
 
 ## Demo
 
-![System Informer running as admin failing to read the memory of a protected process](Assets/SystemInformer.png)
+<video src="Assets/Demo.mp4" controls></video>
 
 ## Usage
 
