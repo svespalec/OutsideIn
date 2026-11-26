@@ -6,7 +6,7 @@
 #include <vector>
 #include <Windows.h>
 #include "AntiTamper.hpp"
-#include "Utils.hpp"
+#include "Utils/Utils.hpp"
 
 bool OsiUsage()
 {
