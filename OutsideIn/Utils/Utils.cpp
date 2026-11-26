@@ -114,3 +114,25 @@ DWORD OsiFirstThread(DWORD Pid)
 
 	return Tid;
 }
+
+bool OsiEnableDebugPrivilege()
+{
+	TOKEN_PRIVILEGES Privileges{};
+	Privileges.PrivilegeCount = 1;
+	Privileges.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+
+	HANDLE Token = nullptr;
+
+	if (!LookupPrivilegeValueA(nullptr, "SeDebugPrivilege", &Privileges.Privileges[0].Luid) || !OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES, &Token))
+		return false;
+
+	//
+	// This succeeds even when we don't hold the privilege, only the last error says if it really got enabled
+	//
+	AdjustTokenPrivileges(Token, FALSE, &Privileges, 0, nullptr, nullptr);
+	const bool Enabled = GetLastError() == ERROR_SUCCESS;
+
+	CloseHandle(Token);
+
+	return Enabled;
+}

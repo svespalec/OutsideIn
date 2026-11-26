@@ -27,3 +27,8 @@ std::string OsiTokenSid(HANDLE Token, TOKEN_INFORMATION_CLASS Class);
 // Id of the first thread we find in a process, 0 if there isn't one
 //
 DWORD OsiFirstThread(DWORD Pid);
+
+//
+// Turns SeDebugPrivilege on for us, which only works when we're elevated
+//
+bool OsiEnableDebugPrivilege();
