@@ -1,7 +1,7 @@
 #pragma once
 
 //
-// Everything that isn't ours gets included here once, CMake precompiles it and puts it in front of every source file
+// Everything that isn't ours gets included here once, CMake precompiles it and puts it in front of every source file. Neat :)
 //
 #include <cstdlib>
 #include <exception>

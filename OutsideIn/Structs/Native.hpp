@@ -11,7 +11,7 @@ constexpr DWORD_PTR PROC_THREAD_ATTRIBUTE_ANTI_TAMPER = 0x20024;
 
 //
 // Struct and field names are my own guesses rebuilt from the kernel validation code
-// Enable is the only field I've figured out, so everything else stays zero
+// Enable is the only field I've actually figured out, so everything else stays zero
 //
 struct ANTI_TAMPER_POLICY
 {
