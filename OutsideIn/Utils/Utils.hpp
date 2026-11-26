@@ -4,6 +4,11 @@
 #include <Windows.h>
 
 //
+// Whether this Windows build has the anti-tamper feature at all
+//
+bool OsiIsFeaturePresent();
+
+//
 // The access rights a handle actually ended up with, or 0 if we couldn't ask
 //
 ACCESS_MASK OsiGrantedAccess(HANDLE Handle);

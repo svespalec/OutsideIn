@@ -2,8 +2,20 @@
 #include <sddl.h>
 #include <TlHelp32.h>
 #include <winternl.h>
+#include "../Undocumented.hpp"
 
 #pragma comment(lib, "ntdll.lib")
+
+bool OsiIsFeaturePresent()
+{
+	ULONG Protected = 0;
+	DWORD Length = 0;
+
+	//
+	// Builds without the feature don't know this token class, so asking about our own token is enough to tell
+	//
+	return GetTokenInformation(GetCurrentProcessToken(), TokenIsTamperProtected, &Protected, sizeof(Protected), &Length);
+}
 
 ACCESS_MASK OsiGrantedAccess(HANDLE Handle)
 {

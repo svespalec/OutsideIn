@@ -13,17 +13,6 @@
 #include "Undocumented.hpp"
 #include "Utils/Utils.hpp"
 
-bool OsiIsFeaturePresent()
-{
-	ULONG Protected = 0;
-	DWORD Length = 0;
-
-	//
-	// Builds without the feature don't know this token class, so asking about our own token is enough to tell
-	//
-	return GetTokenInformation(GetCurrentProcessToken(), TokenIsTamperProtected, &Protected, sizeof(Protected), &Length);
-}
-
 DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROCESS_INFORMATION* Process)
 {
 	//
