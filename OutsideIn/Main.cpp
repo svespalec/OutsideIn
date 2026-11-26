@@ -127,7 +127,7 @@ bool OsiInitialize(int Argc, char** Argv)
 
 	argparse::ArgumentParser Ifeo("ifeo", "", argparse::default_arguments::help);
 	Ifeo.add_description("Protect every launch of an image name (needs admin)");
-	Ifeo.add_argument("mode").help("on or off").choices("on", "off");
+	Ifeo.add_argument("mode").help("on to protect the image, off to stop").choices("on", "off").metavar("on|off");
 	Ifeo.add_argument("image").help("image name, like notepad.exe");
 
 	Parser.add_subparser(Run);
