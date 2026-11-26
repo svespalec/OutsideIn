@@ -20,4 +20,9 @@ Windows 11 24H2 or newer, updated to September 2026 or later.
 
 ## Building
 
-Open `OutsideInPoc.slnx` in Visual Studio 2026 and build for x64.
+Open the folder in Visual Studio 2026 and build, or from a developer prompt:
+
+```
+cmake -B out
+cmake --build out --config Release
+```
