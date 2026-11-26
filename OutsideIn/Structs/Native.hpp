@@ -48,6 +48,11 @@ constexpr auto TokenTamperSuiteSid = static_cast<TOKEN_INFORMATION_CLASS>(56);
 constexpr auto STATUS_ANTI_TAMPER_DENIED = static_cast<NTSTATUS>(0xC00001C0);
 
 //
+// All a protected process's creator is left with on the handle it gets back, which is terminate, suspend and query
+//
+constexpr ACCESS_MASK ANTI_TAMPER_CREATOR_ACCESS = 0x101C01;
+
+//
 // The NTSTATUS behind the last failed Win32 call, it's exported by ntdll but no SDK header declares it
 //
 EXTERN_C NTSYSAPI NTSTATUS NTAPI RtlGetLastNtStatus();

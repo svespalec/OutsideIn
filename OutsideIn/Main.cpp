@@ -73,8 +73,8 @@ bool OsiProbe(DWORD Pid)
 	if (!Token)
 	{
 		//
-	  // No token means we cant tell if it's protected (SYSTEM or another user's process), but the opens below still say plenty
-    //
+		// No token means we cant tell if it's protected (SYSTEM or another user's process), but the opens below still say plenty
+		//
 		std::println("Couldn't read the token of process {}, so there's no telling if it's tamper protected", Pid);
 	}
 	else
@@ -125,13 +125,17 @@ bool OsiProbe(DWORD Pid)
 
 bool OsiRun(const std::vector<std::string>& Command)
 {
+	std::println("Looking for {}", Command[0]);
+
 	const std::string Application = OsiFindExecutable(Command[0].c_str());
 
 	if (Application.empty())
 	{
-		std::println("Couldn't find '{}'", Command[0]);
+		std::println("Couldn't find it as a path, on PATH or in the App Paths registry key");
 		return false;
 	}
+
+	std::println("Found {}", Application);
 
 	//
 	// Windows wants the child's arguments as one string, so glue them back together and quote the ones with spaces
@@ -150,8 +154,14 @@ bool OsiRun(const std::vector<std::string>& Command)
 		return false;
 	}
 
-	std::println("Started {} as pid {}", Application, Process.dwProcessId);
-	std::println("Access on the handle CreateProcessA gave back: {:#x}", OsiGrantedAccess(Process.hProcess));
+	//
+	// Even we get cut down on the handle CreateProcessA hands back, so check that it really happened
+	//
+	const ACCESS_MASK Access = OsiGrantedAccess(Process.hProcess);
+
+	std::println("");
+	std::println("Started it as pid {} with the anti-tamper attribute", Process.dwProcessId);
+	std::println("Our handle to it has access {:#x}, {}", Access, Access == ANTI_TAMPER_CREATOR_ACCESS ? "as expected (its creator only gets terminate, suspend and query)" : "which isn't what a protected process gives its creator");
 	std::println("");
 
 	//
