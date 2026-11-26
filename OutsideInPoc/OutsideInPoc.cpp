@@ -1,7 +1,11 @@
 #include <cstdlib>
 #include <print>
+#include <string>
 #include <string_view>
+#include <system_error>
+#include <vector>
 #include <Windows.h>
+#include "AntiTamper.hpp"
 #include "Utils.hpp"
 
 bool OsiUsage()
@@ -13,13 +17,70 @@ bool OsiUsage()
 	return false;
 }
 
-bool OsiRun(int Argc, char** Argv)
+DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, PROCESS_INFORMATION* Process)
 {
-	const std::string_view Program = Argv[2];
+	//
+	// Ask how big a list with one attribute needs to be, then build it
+	//
+	SIZE_T Size = 0;
+	InitializeProcThreadAttributeList(nullptr, 1, 0, &Size);
+
+	std::vector<BYTE> Buffer(Size);
+	const auto Attributes = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(Buffer.data());
+
+	if (!InitializeProcThreadAttributeList(Attributes, 1, 0, &Size))
+		return GetLastError();
 
 	//
-	// TODO: launch it with the anti-tamper attribute and pass the rest of the args through
+	// The list only keeps a pointer to the policy, so it has to stay alive until CreateProcessA is done
 	//
+	ANTI_TAMPER_POLICY Policy{};
+
+	STARTUPINFOEXA Startup{};
+	Startup.StartupInfo.cb = sizeof(Startup);
+	Startup.lpAttributeList = Attributes;
+
+	//
+	// The attribute is the only special part, after that it's a completely normal CreateProcessA
+	//
+	const bool Created =
+		UpdateProcThreadAttribute(Attributes, 0, PROC_THREAD_ATTRIBUTE_ANTI_TAMPER, &Policy, sizeof(Policy), nullptr, nullptr) &&
+		CreateProcessA(Application, CommandLine, nullptr, nullptr, FALSE, EXTENDED_STARTUPINFO_PRESENT, nullptr, nullptr, &Startup.StartupInfo, Process);
+
+	const DWORD Error = Created ? ERROR_SUCCESS : GetLastError();
+
+	DeleteProcThreadAttributeList(Attributes);
+
+	return Error;
+}
+
+bool OsiRun(char** Argv)
+{
+	const std::string Application = OsiFindExecutable(Argv[2]);
+
+	if (Application.empty())
+	{
+		std::println("Couldn't find '{}'", Argv[2]);
+		return false;
+	}
+
+	//
+	// Everything after "run" on our own command line is the child's command line, quotes and all
+	//
+	PROCESS_INFORMATION Process{};
+	const DWORD Error = OsiCreateProtectedProcess(Application.c_str(), OsiSkipArguments(GetCommandLineA(), 2), &Process);
+
+	if (Error != ERROR_SUCCESS)
+	{
+		std::println("Launch failed with error {}: {}", Error, std::system_category().message(Error));
+		return false;
+	}
+
+	std::println("Started {} as pid {}", Application, Process.dwProcessId);
+	std::println("Access on the handle CreateProcessA gave back: {:#x}", OsiGrantedAccess(Process.hProcess));
+
+	CloseHandle(Process.hThread);
+	CloseHandle(Process.hProcess);
 
 	return true;
 }
@@ -70,7 +131,7 @@ bool OsiInitialize(int Argc, char** Argv)
 	const std::string_view Command = Argc > 1 ? Argv[1] : "";
 
 	if (Command == "run" && Argc >= 3)
-		return OsiRun(Argc, Argv);
+		return OsiRun(Argv);
 
 	if (Command == "probe" && Argc == 3)
 		return OsiProbe(Argv);
