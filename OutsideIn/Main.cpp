@@ -61,29 +61,42 @@ bool OsiProbe(DWORD Pid)
 {
 	const HANDLE Token = OsiOpenProcessToken(Pid);
 
-	if (!Token)
+	if (!Token && GetLastError() == ERROR_INVALID_PARAMETER)
 	{
-		std::println("Couldn't open the token of process {}", Pid);
+		//
+		// This is the error OpenProcess gives for a pid that doesn't belong to anything
+		//
+		std::println("There's no process with pid {}", Pid);
 		return false;
 	}
 
-	ULONG Protected = 0;
-	DWORD Length = 0;
-	GetTokenInformation(Token, TokenIsTamperProtected, &Protected, sizeof(Protected), &Length);
-
-	std::println("Process {} is {}", Pid, Protected ? "tamper protected" : "not tamper protected");
-
-	if (Protected)
+	if (!Token)
 	{
 		//
-		// The app SID is the same for every launch of that file, the instance SID is different each time
-		//
-		std::println("  App SID       {}", OsiTokenSid(Token, TokenTamperAppSid));
-		std::println("  Instance SID  {}", OsiTokenSid(Token, TokenTamperInstanceSid));
-		std::println("  Suite SID     {}", OsiTokenSid(Token, TokenTamperSuiteSid));
+	  // No token means we cant tell if it's protected (SYSTEM or another user's process), but the opens below still say plenty
+    //
+		std::println("Couldn't read the token of process {}, so there's no telling if it's tamper protected", Pid);
 	}
+	else
+	{
+		ULONG Protected = 0;
+		DWORD Length = 0;
+		GetTokenInformation(Token, TokenIsTamperProtected, &Protected, sizeof(Protected), &Length);
 
-	CloseHandle(Token);
+		std::println("Process {} is {}", Pid, Protected ? "tamper protected" : "not tamper protected");
+
+		if (Protected)
+		{
+			//
+			// The app SID is the same for every launch of that file, the instance SID is different each time
+			//
+			std::println("  App SID       {}", OsiTokenSid(Token, TokenTamperAppSid));
+			std::println("  Instance SID  {}", OsiTokenSid(Token, TokenTamperInstanceSid));
+			std::println("  Suite SID     {}", OsiTokenSid(Token, TokenTamperSuiteSid));
+		}
+
+		CloseHandle(Token);
+	}
 
 	//
 	// SeDebugPrivilege normally gets an admin into any process, so turn it on to show it doesn't help here
@@ -102,7 +115,9 @@ bool OsiProbe(DWORD Pid)
 		std::println("Opening thread {}", Tid);
 
 		for (const ACCESS_RIGHT& Right : ThreadRights)
+		{
 			OsiPrintAccess(Right.Name, OpenThread(Right.Mask, FALSE, Tid));
+		}
 	}
 
 	return true;
@@ -121,7 +136,7 @@ bool OsiRun(const std::vector<std::string>& Command)
 	//
 	// Windows wants the child's arguments as one string, so glue them back together and quote the ones with spaces
 	//
-	std::string CommandLine;
+	std::string CommandLine{};
 
 	for (const std::string& Argument : Command)
 		CommandLine += Argument.contains(' ') ? std::format("\"{}\" ", Argument) : Argument + " ";
@@ -174,7 +189,7 @@ bool OsiIfeo(bool Enable, std::string_view Image)
 	if (!Enable && Status == ERROR_FILE_NOT_FOUND)
 	{
 		//
-		// It was never on for this image, so say that instead of pretending we removed something
+		// It was never on for this image, so lets say that instead of pretending we removed something x)
 		//
 		std::println("AntiTamperOptions isn't set for {}, so there's nothing to turn off", Image);
 		return true;
