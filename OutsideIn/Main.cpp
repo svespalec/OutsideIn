@@ -177,7 +177,7 @@ bool OsiInitialize(int Argc, char** Argv)
 		return OsiIfeo(Ifeo.get("mode") == "on", Ifeo.get("image"));
 
 	//
-	// No command given, so show what there is
+	// No command given, so show what is available
 	//
 	std::print("{}", Parser.help().str());
 
