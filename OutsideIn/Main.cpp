@@ -66,7 +66,7 @@ bool OsiProbe(DWORD Pid)
 		//
 		// This is the error OpenProcess gives for a pid that doesn't belong to anything
 		//
-		std::println("There's no process with pid {}", Pid);
+		std::println("[ERROR] There's no process with pid {}", Pid);
 		return false;
 	}
 
@@ -124,17 +124,17 @@ bool OsiProbe(DWORD Pid)
 
 bool OsiRun(const std::vector<std::string>& Command)
 {
-	std::println("Looking for {}", Command[0]);
+	std::println("[INFO] Looking for {}", Command[0]);
 
 	const std::string Application = OsiFindExecutable(Command[0].c_str());
 
 	if (Application.empty())
 	{
-		std::println("Couldn't find it as a path, on PATH or in the App Paths registry key");
+		std::println("[ERROR] Couldn't find it as a path, on PATH or in the App Paths registry key");
 		return false;
 	}
 
-	std::println("Found {}", Application);
+	std::println("[INFO] Found {}", Application);
 
 	//
 	// Windows wants the child's arguments as one string, so glue them back together and quote the ones with spaces
@@ -149,7 +149,7 @@ bool OsiRun(const std::vector<std::string>& Command)
 
 	if (Error != ERROR_SUCCESS)
 	{
-		std::println("Launch failed with error {}: {}", Error, std::system_category().message(Error));
+		std::println("[ERROR] Launch failed with error {}: {}", Error, std::system_category().message(Error));
 		return false;
 	}
 
@@ -159,8 +159,8 @@ bool OsiRun(const std::vector<std::string>& Command)
 	const ACCESS_MASK Access = OsiGrantedAccess(Process.hProcess);
 
 	std::println("");
-	std::println("Started it as pid {} with the anti-tamper attribute", Process.dwProcessId);
-	std::println("Our handle to it has access {:#x}, {}", Access, Access == ANTI_TAMPER_CREATOR_ACCESS ? "as expected (its creator only gets terminate, suspend and query)" : "which isn't what a protected process gives its creator");
+	std::println("[INFO] Started it as pid {} with the anti-tamper attribute", Process.dwProcessId);
+	std::println("[INFO] Our handle to it has access {:#x}, {}", Access, Access == ANTI_TAMPER_CREATOR_ACCESS ? "as expected (its creator only gets terminate, suspend and query)" : "which isn't what a protected process gives its creator");
 	std::println("");
 
 	//
@@ -200,17 +200,17 @@ bool OsiIfeo(bool Enable, std::string_view Image)
 		//
 		// It was never on for this image, so lets say that instead of pretending we removed something x)
 		//
-		std::println("AntiTamperOptions isn't set for {}, so there's nothing to turn off", Image);
+		std::println("[INFO] AntiTamperOptions isn't set for {}, so there's nothing to turn off", Image);
 		return true;
 	}
 
 	if (Status != ERROR_SUCCESS)
 	{
-		std::println("Registry update failed with error {}: {}", Status, std::system_category().message(Status));
+		std::println("[ERROR] Registry update failed with error {}: {}", Status, std::system_category().message(Status));
 		return false;
 	}
 
-	std::println("AntiTamperOptions {} for {}, applies to processes started from now on", Enable ? "set" : "removed", Image);
+	std::println("[INFO] AntiTamperOptions {} for {}, applies to processes started from now on", Enable ? "set" : "removed", Image);
 
 	return true;
 }
@@ -247,19 +247,19 @@ bool OsiInitialize(int Argc, char** Argv)
 	}
 	catch (const std::exception& Error)
 	{
-		std::println("{}", Error.what());
+		std::println("[ERROR] {}", Error.what());
 		return false;
 	}
 
 	if (!OsiIsFeaturePresent())
 	{
-		std::println("This Windows build doesn't have OutsideIn, it needs Windows 11 24H2 or newer updated to September 2026 or later");
+		std::println("[ERROR] This Windows build doesn't have OutsideIn, it needs Windows 11 24H2 or newer updated to September 2026 or later");
 		return false;
 	}
 
 	if (Parser.is_subcommand_used(Ifeo) && !IsUserAnAdmin())
 	{
-		std::println("ifeo writes under HKLM, so it has to be run from an elevated prompt");
+		std::println("[ERROR] ifeo writes under HKLM, so it has to be run from an elevated prompt");
 		return false;
 	}
 
