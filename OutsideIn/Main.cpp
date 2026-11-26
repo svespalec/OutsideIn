@@ -92,7 +92,6 @@ bool OsiProbe(DWORD Pid)
 			//
 			std::println("  App SID       {}", OsiTokenSid(Token, TokenTamperAppSid));
 			std::println("  Instance SID  {}", OsiTokenSid(Token, TokenTamperInstanceSid));
-			std::println("  Suite SID     {}", OsiTokenSid(Token, TokenTamperSuiteSid));
 		}
 
 		CloseHandle(Token);
