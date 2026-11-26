@@ -17,3 +17,33 @@ ACCESS_MASK OsiGrantedAccess(HANDLE Handle)
 
 	return 0;
 }
+
+std::string OsiFindExecutable(const char* Name)
+{
+	char Path[MAX_PATH]{};
+
+	if (SearchPathA(nullptr, Name, ".exe", MAX_PATH, Path, nullptr))
+	{
+		//
+		// It was either a real path or something on PATH
+		//
+		return Path;
+	}
+
+	const std::string Key = std::string("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\") + Name;
+
+	for (const HKEY Root : { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE })
+	{
+		DWORD Size = sizeof(Path);
+
+		if (RegGetValueA(Root, Key.c_str(), nullptr, RRF_RT_REG_SZ, nullptr, Path, &Size) == ERROR_SUCCESS)
+		{
+			//
+			// App Paths is how stuff like notepad++.exe gets found without its folder being on PATH
+			//
+			return Path;
+		}
+	}
+
+	return {};
+}
