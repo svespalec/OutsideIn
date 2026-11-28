@@ -2,7 +2,7 @@
 
 Proof of concept for OutsideIn, an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. No driver, no admin rights and no code signing needed.
 
-It also shows the way back in. Attaching as a debugger still gets a handle with full memory access, and that doesn't need admin either.
+It also shows the way back in. Attaching as a debugger still gets a handle with full memory access, and that doesn't need admin either. And then it shows how to close that again with a DACL.
 
 Write-up: [OutsideIn: Locking Admins Out of Your Windows 11 Process, and Getting Back In](https://vespalec.com/blog/outside-in)
 
@@ -29,6 +29,7 @@ For example:
 
 ```
 OutsideIn run notepad.exe
+OutsideIn run --harden notepad.exe
 OutsideIn probe 1234
 OutsideIn attach 1234
 OutsideIn ifeo on notepad.exe
@@ -78,6 +79,31 @@ Thread handle from the debug event (access 0x121c7b)
 A debugger attach only needs `PROCESS_SUSPEND_RESUME`, and the protection leaves that right to the owning user and to admins. The kernel then opens the process and its thread for the debugger itself, and its own opens skip the anti-tamper check.
 
 `DebugActiveProcess` fails on a protected process because it asks for memory access before it attaches, so a debugger that attaches through it gets refused. `attach` calls `NtDebugActiveProcess` directly.
+
+## Closing it again
+
+`run --harden` also gives the new process a DACL that leaves its own user query, terminate and wait. Without `PROCESS_SUSPEND_RESUME` there's no handle to attach with:
+
+```
+[ERROR] Pid 33160 won't give out SUSPEND_RESUME, so there's no handle to attach with
+```
+
+A DACL like that normally means nothing, because the owner of a process can open it with `WRITE_DAC` and write a new one. On a protected process that open is refused by the anti-tamper check, so it sticks.
+
+It doesn't cover everything. Whoever starts the process still gets a handle with `PROCESS_SUSPEND_RESUME` back, and SYSTEM has to keep full access or the process won't start.
+
+## Not just handles
+
+A protected process is also cut off from other processes on the window side. Tested against a small window started with the attribute:
+
+| From another process | Result |
+|----------------------|--------|
+| `PostMessage`, `SendMessage` | Fail with `ERROR_ACCESS_DENIED` |
+| `SendInput` clicks and keys | Reports success, nothing arrives |
+| `SetWindowsHookEx` with a DLL | Returns a handle, the DLL never loads |
+| Real mouse and keyboard | Works |
+
+None of the `UiPolicy` bits changed any of that.
 
 ## What it uses
 
