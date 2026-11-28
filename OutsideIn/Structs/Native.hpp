@@ -10,18 +10,21 @@
 constexpr DWORD_PTR PROC_THREAD_ATTRIBUTE_ANTI_TAMPER = 0x20024;
 
 //
-// Struct and field names are my own guesses rebuilt from the kernel validation code
-// Enable is the only field I've actually figured out, so everything else stays zero
+// The struct name is mine, the fields are named after where the kernel puts them in _SE_ANTITAMPER_POLICY (that one is in the public symbols)
+// DebugPolicy    bit 0 AllowDebugging
+// UiPolicy       bit 0 BlockUiAccess, then AllowExternalHook, AllowHandleAccess, AllowWindowMessages, AllowSyntheticInput
+// ProcessPolicy  bit 0 NeverInheritFromParent, then AllowInheritFromAnyIdentity, ShareInstanceWithChildren
+// SigningPolicy  bit 0 RequireSigning, bit 1 RequireSignedLibraries, and SigningLevel is the level they have to meet
 //
 struct ANTI_TAMPER_POLICY
 {
 	ULONG Size = 28;
 	ULONG Enable = 1;
-	ULONG Relaxation = 0;
+	ULONG DebugPolicy = 0;
 	ULONG UiPolicy = 0;
-	ULONG InstancePolicy = 0;
-	ULONG Unknown = 0;
-	ULONG Level = 0;
+	ULONG ProcessPolicy = 0;
+	ULONG SigningPolicy = 0;
+	ULONG SigningLevel = 0;
 };
 
 static_assert(sizeof(ANTI_TAMPER_POLICY) == 28);
