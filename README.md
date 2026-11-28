@@ -103,7 +103,7 @@ A protected process is also cut off from other processes on the window side. Tes
 | `SetWindowsHookEx` with a DLL | Returns a handle, the DLL never loads |
 | Real mouse and keyboard | Works |
 
-None of the `UiPolicy` bits changed any of that.
+None of the `UiPolicy` bits changed any of that, and an elevated prompt gets the same results. From SYSTEM the messages get through, the fake input and the hook DLL still don't.
 
 ## What it uses
 
