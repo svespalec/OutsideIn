@@ -61,3 +61,12 @@ constexpr ACCESS_MASK ANTI_TAMPER_CREATOR_ACCESS = 0x101C01;
 // The NTSTATUS behind the last failed Win32 call, it's exported by ntdll but no SDK header declares it
 //
 EXTERN_C NTSYSAPI NTSTATUS NTAPI RtlGetLastNtStatus();
+
+//
+// What DebugActiveProcess runs on underneath, also exported by ntdll without a header
+// We call these ourselves because DebugActiveProcess opens the process for memory access first, and that open gets refused
+//
+EXTERN_C NTSYSAPI NTSTATUS NTAPI DbgUiConnectToDbg();
+EXTERN_C NTSYSAPI HANDLE NTAPI DbgUiGetThreadDebugObject();
+EXTERN_C NTSYSAPI NTSTATUS NTAPI DbgUiStopDebugging(HANDLE Process);
+EXTERN_C NTSYSAPI NTSTATUS NTAPI NtDebugActiveProcess(HANDLE Process, HANDLE DebugObject);
