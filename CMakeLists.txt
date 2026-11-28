@@ -9,7 +9,15 @@ include(FetchContent)
 FetchContent_Declare(argparse GIT_REPOSITORY https://github.com/p-ranav/argparse GIT_TAG v3.2)
 FetchContent_MakeAvailable(argparse)
 
-add_executable(OutsideIn OutsideIn/Main.cpp OutsideIn/Utils/Utils.cpp)
+add_executable(OutsideIn
+  OutsideIn/Main.cpp
+  OutsideIn/Commands/Attach.cpp
+  OutsideIn/Commands/Ifeo.cpp
+  OutsideIn/Commands/Probe.cpp
+  OutsideIn/Commands/Run.cpp
+  OutsideIn/Utils/Utils.cpp
+)
+
 target_compile_definitions(OutsideIn PRIVATE NOMINMAX)
 target_precompile_headers(OutsideIn PRIVATE OutsideIn/Pch/Pch.hpp)
 target_link_libraries(OutsideIn PRIVATE argparse::argparse)

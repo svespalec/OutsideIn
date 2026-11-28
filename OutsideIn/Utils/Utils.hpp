@@ -34,3 +34,8 @@ DWORD OsiFirstThread(DWORD Pid);
 // Turns SeDebugPrivilege on for us, which only works when we're elevated
 //
 bool OsiEnableDebugPrivilege();
+
+//
+// Prints how an open went and closes the handle if we got one, has to come right after the open because it reads the last status
+//
+void OsiPrintAccess(const char* Name, HANDLE Handle);

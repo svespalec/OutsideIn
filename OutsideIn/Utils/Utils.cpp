@@ -146,3 +146,18 @@ bool OsiEnableDebugPrivilege()
 
 	return Enabled;
 }
+
+void OsiPrintAccess(const char* Name, HANDLE Handle)
+{
+	if (Handle)
+	{
+		std::println("  {:<26} granted", Name);
+		CloseHandle(Handle);
+		return;
+	}
+
+	//
+	// The anti-tamper check has its own status code, so we can tell it apart from a normal access denied
+	//
+	std::println("  {:<26} {}", Name, RtlGetLastNtStatus() == STATUS_ANTI_TAMPER_DENIED ? "denied by anti-tamper" : "denied");
+}
