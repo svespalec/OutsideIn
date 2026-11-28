@@ -32,7 +32,7 @@ static_assert(sizeof(ANTI_TAMPER_POLICY) == 28);
 
 //
 // REG_QWORD under an image's IFEO key that the kernel reads at process creation
-// Protection turns on when its lowest two bits are 1
+// It's twelve two-bit fields, one for each policy bit, and protection turns on when the lowest field is 1
 //
 constexpr char ANTI_TAMPER_OPTIONS[] = "AntiTamperOptions";
 constexpr ULONGLONG ANTI_TAMPER_OPTIONS_ENABLE = 1;
