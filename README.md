@@ -4,7 +4,7 @@ Proof of concept for OutsideIn, an undocumented Windows 11 feature that lets an 
 
 It also shows the way back in. Attaching as a debugger still gets a handle with full memory access, and that doesn't need admin either.
 
-Write-up: [OutsideIn: Locking Admins Out of Your Process on Windows 11, and Getting Back In](https://vespalec.com/blog/outside-in)
+Write-up: [OutsideIn: Locking Admins Out of Your Windows 11 Process, and Getting Back In](https://vespalec.com/blog/outside-in)
 
 ## Demo
 
