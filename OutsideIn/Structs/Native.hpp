@@ -58,6 +58,12 @@ constexpr auto STATUS_ANTI_TAMPER_DENIED = static_cast<NTSTATUS>(0xC00001C0);
 constexpr ACCESS_MASK ANTI_TAMPER_CREATOR_ACCESS = 0x101C01;
 
 //
+// What a hardened process leaves its own user, which is query, terminate and wait
+// SUSPEND_RESUME is what a debugger attach needs, and anti-tamper refuses the WRITE_DAC it would take to hand it back out
+//
+constexpr ACCESS_MASK ANTI_TAMPER_HARDENED_ACCESS = 0x101401;
+
+//
 // The NTSTATUS behind the last failed Win32 call, it's exported by ntdll but no SDK header declares it
 //
 EXTERN_C NTSYSAPI NTSTATUS NTAPI RtlGetLastNtStatus();
