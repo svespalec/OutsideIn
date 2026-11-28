@@ -90,7 +90,7 @@ A debugger attach only needs `PROCESS_SUSPEND_RESUME`, and the protection leaves
 
 A DACL like that normally means nothing, because the owner of a process can open it with `WRITE_DAC` and write a new one. On a protected process that open is refused by the anti-tamper check, so it sticks.
 
-It doesn't cover everything. Whoever starts the process still gets a handle with `PROCESS_SUSPEND_RESUME` back, and SYSTEM has to keep full access or the process won't start.
+It doesn't cover everything. Whoever starts the process still gets a handle with `PROCESS_SUSPEND_RESUME` back, and SYSTEM has to keep full access or the process won't start, so `attach` still works from a SYSTEM prompt.
 
 ## Not just handles
 
