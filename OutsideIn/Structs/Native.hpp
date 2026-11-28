@@ -6,6 +6,7 @@
 
 //
 // Attribute number 36 with PROC_THREAD_ATTRIBUTE_INPUT set, this is what carries the policy into CreateProcess
+// The public symbols call number 36 PsAttributeIsolationConfiguration
 //
 constexpr DWORD_PTR PROC_THREAD_ATTRIBUTE_ANTI_TAMPER = 0x20024;
 
@@ -39,6 +40,7 @@ constexpr ULONGLONG ANTI_TAMPER_OPTIONS_ENABLE = 1;
 //
 // Token information classes that came with the feature, they say if a process is protected and who it is
 // Windows builds without the feature reject them, which makes for an easy way to check if it's there
+// phnt has the same four as TokenHasTamperProtection, TokenAppIdentitySid, TokenAppInstanceSid and TokenAppSuiteSid
 //
 constexpr auto TokenIsTamperProtected = static_cast<TOKEN_INFORMATION_CLASS>(53);
 constexpr auto TokenTamperAppSid = static_cast<TOKEN_INFORMATION_CLASS>(54);
