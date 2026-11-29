@@ -1,10 +1,10 @@
 # OutsideIn
 
-Proof of concept for OutsideIn, an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. No driver, no admin rights and no code signing needed.
+This is the proof of concept for my post, [OutsideIn: Locking Admins Out of Your Windows 11 Process, and Getting Back In](https://vespalec.com/blog/outside-in).
 
-It also shows the way back in. Attaching as a debugger still gets a handle with full memory access, and that doesn't need admin either. And then it shows how to close that again with a DACL.
+OutsideIn is an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. It doesn't need a driver, admin rights or code signing, all it takes is one extra attribute at process creation. The protection also blocks window messages, hooks and simulated input from other processes.
 
-Write-up: [OutsideIn: Locking Admins Out of Your Windows 11 Process, and Getting Back In](https://vespalec.com/blog/outside-in)
+I did manage to get around it though! Attaching as a debugger still gets you a handle with full memory access, and that doesn't need admin either. `attach` does that, and `run --harden` closes the hole again with a DACL.
 
 ## Demo
 
@@ -13,35 +13,17 @@ https://github.com/user-attachments/assets/f65ba220-f219-49ec-bb6a-c9c1ecd31ef0
 ## Usage
 
 ```
-Usage: OutsideIn [--help] {attach,ifeo,probe,run}
-
-Optional arguments:
-  -h, --help  shows help message and exits
-
-Subcommands:
-  attach     Get into a protected process anyway by attaching as a debugger
-  ifeo       Protect every launch of an image name (needs admin)
-  probe      Show a process's protection and what you may open
-  run        Start a program tamper-protected (no admin needed)
+OutsideIn run <program> [arguments...]   start a program tamper-protected (no admin needed)
+OutsideIn probe <pid>                    show a process's protection and what you may open
+OutsideIn attach <pid>                   get in anyway by attaching as a debugger
+OutsideIn ifeo on|off <image.exe>        protect every launch of an image name (needs admin)
 ```
 
-For example:
-
-```
-OutsideIn run notepad.exe
-OutsideIn run --harden notepad.exe
-OutsideIn run --no-probe notepad.exe
-OutsideIn probe 1234
-OutsideIn attach 1234
-OutsideIn ifeo on notepad.exe
-OutsideIn ifeo off notepad.exe
-```
-
-Every command has its own `--help`, like `OutsideIn run --help`.
+`run` probes the new process right after starting it, so you can see exactly what the kernel refuses. `--no-probe` skips that, and `--harden` is explained [further down](#closing-it-again). Every command has its own `--help` too.
 
 ## Getting back in
 
-`probe` shows every open that touches memory being refused. `attach` ends up with that access anyway:
+`probe` shows every open that touches memory being refused, and `attach` ends up with that access anyway. This is from an unelevated prompt, with the thread handle's list cut out to keep it short:
 
 ```
 Opening process 34184 the normal way
@@ -62,66 +44,32 @@ Process handle from the debug event (access 0x12367b)
   SET_INFORMATION            granted
   WRITE_DAC                  not included
 
-Thread handle from the debug event (access 0x121c7b)
-  QUERY_LIMITED_INFORMATION  granted
-  QUERY_INFORMATION          granted
-  TERMINATE                  granted
-  SUSPEND_RESUME             granted
-  GET_CONTEXT                granted
-  SET_CONTEXT                granted
-  SET_INFORMATION            granted
-  IMPERSONATE                not included
-
 [INFO] Read "MZ" from the image base at 0x7ff7c3c90000
 [INFO] Wrote "OutsideIn" into a new page at 0x21675ba0000 and read it back
 [INFO] Detached, pid 34184 keeps running
 ```
 
-A debugger attach only needs `PROCESS_SUSPEND_RESUME`, and the protection leaves that right to the owning user and to admins. The kernel then opens the process and its thread for the debugger itself, and its own opens skip the anti-tamper check.
+A debugger attach only needs `PROCESS_SUSPEND_RESUME`, and the protection leaves that right to the owning user and to admins. The kernel then opens the process and its first thread for the debugger, and the kernel's own opens skip the anti-tamper check.
 
-`DebugActiveProcess` fails on a protected process because it asks for memory access before it attaches, so a debugger that attaches through it gets refused. `attach` calls `NtDebugActiveProcess` directly.
+Normal debuggers do get refused, but only because `DebugActiveProcess` asks for memory access before it attaches, so `attach` calls `NtDebugActiveProcess` directly.
 
 ## Closing it again
 
-`run --harden` also gives the new process a DACL that leaves its own user query, terminate and wait. Without `PROCESS_SUSPEND_RESUME` there's no handle to attach with:
+`run --harden` also gives the new process a DACL that only leaves its own user query, terminate and wait. Without `PROCESS_SUSPEND_RESUME` there's no handle to attach with:
 
 ```
 [ERROR] Pid 33160 won't give out SUSPEND_RESUME, so there's no handle to attach with
 ```
 
-A DACL like that normally means nothing, because the owner of a process can open it with `WRITE_DAC` and write a new one. On a protected process that open is refused by the anti-tamper check, so it sticks, from an elevated prompt as well.
+Normally a DACL like that is worth nothing, because the owner of a process can always open it with `WRITE_DAC` and write a new one. On a protected process that open gets refused by the anti-tamper check, so the DACL sticks, and an elevated prompt gets refused the same way.
 
-It doesn't cover everything. Whoever starts the process still gets a handle with `PROCESS_SUSPEND_RESUME` back, and SYSTEM has to keep full access or the process won't start, so `attach` still works from a SYSTEM prompt.
-
-## Not just handles
-
-A protected process is also cut off from other processes on the window side. Tested against a small window started with the attribute:
-
-| From another process | Result |
-|----------------------|--------|
-| `PostMessage`, `SendMessage` | Fail with `ERROR_ACCESS_DENIED` |
-| `SendInput` clicks and keys | Reports success, nothing arrives |
-| `SetWindowsHookEx` with a DLL | Returns a handle, the DLL never loads |
-| Real mouse and keyboard | Works |
-
-None of the `UiPolicy` bits changed any of that, and an elevated prompt gets the same results. From SYSTEM the messages get through, the fake input and the hook DLL still don't.
-
-## What it uses
-
-None of this is in the Windows SDK. The values are from ntoskrnl 10.0.26100.9974.
-
-| What | Value |
-|------|-------|
-| Process creation attribute | `0x20024`, number 36 (`PsAttributeIsolationConfiguration` in the public symbols) |
-| Policy | 28 bytes, see [`Native.hpp`](OutsideIn/Structs/Native.hpp) |
-| Registry value | `AntiTamperOptions` (`REG_QWORD`) under the image's IFEO key |
-| Token information classes | 53 says if it's protected, 54 to 56 are the app, instance and suite SIDs |
-| Status code | `0xC00001C0`, "Access was denied by mandatory access control." |
-| Creator's handles | `0x101C01` on the process, `0x101843` on the thread |
+Whoever starts the process still gets a handle with `PROCESS_SUSPEND_RESUME` back though, and SYSTEM has to keep full access or the process won't start, so `attach` still works from a SYSTEM prompt.
 
 ## Requirements
 
 Windows 11 24H2 or newer, updated to September 2026 or later.
+
+None of what it uses is in the Windows SDK, so the definitions are all in [`Native.hpp`](OutsideIn/Structs/Native.hpp). The values are from ntoskrnl 10.0.26100.9974.
 
 ## Building
 
@@ -140,7 +88,7 @@ It's here for research and for the people defending against it. I don't condone 
 
 ## Credit
 
-If you use this code or the technique anywhere (a project, a tool, a post, a video, a talk), credit [svespalec](https://github.com/svespalec) and link back to this repo or the write-up.
+If you use this code or the technique anywhere, credit [svespalec](https://github.com/svespalec) and link back to this repo or the write-up.
 
 ## License
 
