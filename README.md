@@ -30,6 +30,7 @@ For example:
 ```
 OutsideIn run notepad.exe
 OutsideIn run --harden notepad.exe
+OutsideIn run --no-probe notepad.exe
 OutsideIn probe 1234
 OutsideIn attach 1234
 OutsideIn ifeo on notepad.exe

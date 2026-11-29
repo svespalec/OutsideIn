@@ -61,7 +61,7 @@ DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, bool
 	return Error;
 }
 
-bool OsiRun(const std::vector<std::string>& Command, bool Harden)
+bool OsiRun(const std::vector<std::string>& Command, bool Harden, bool Probe)
 {
 	std::println("[INFO] Looking for {}", Command[0]);
 
@@ -103,12 +103,14 @@ bool OsiRun(const std::vector<std::string>& Command, bool Harden)
 	if (Harden)
 		std::println("[INFO] Hardened its DACL as well, we don't get SUSPEND_RESUME anymore so a debugger can't attach");
 
-	std::println("");
-
-	//
-	// Now show what everyone else gets to do with it, us included
-	//
-	OsiProbe(Process.dwProcessId);
+	if (Probe)
+	{
+		//
+		// Now show what everyone else gets to do with it, us included
+		//
+		std::println("");
+		OsiProbe(Process.dwProcessId);
+	}
 
 	CloseHandle(Process.hThread);
 	CloseHandle(Process.hProcess);

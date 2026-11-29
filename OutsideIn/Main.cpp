@@ -13,6 +13,7 @@ bool OsiInitialize(int Argc, char** Argv)
 	argparse::ArgumentParser Run("run", "", argparse::default_arguments::help);
 	Run.add_description("Start a program tamper-protected (no admin needed)");
 	Run.add_argument("--harden").help("also take SUSPEND_RESUME out of its DACL, so attach stops working on it").flag();
+	Run.add_argument("--no-probe").help("don't probe it afterwards, just start it").flag();
 	Run.add_argument("command").help("the program to start, followed by its arguments").remaining().nargs(argparse::nargs_pattern::at_least_one);
 
 	argparse::ArgumentParser Probe("probe", "", argparse::default_arguments::help);
@@ -56,7 +57,7 @@ bool OsiInitialize(int Argc, char** Argv)
 	}
 
 	if (Parser.is_subcommand_used(Run))
-		return OsiRun(Run.get<std::vector<std::string>>("command"), Run.get<bool>("--harden"));
+		return OsiRun(Run.get<std::vector<std::string>>("command"), Run.get<bool>("--harden"), !Run.get<bool>("--no-probe"));
 
 	if (Parser.is_subcommand_used(Probe))
 		return OsiProbe(Probe.get<DWORD>("pid"));

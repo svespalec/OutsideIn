@@ -5,9 +5,9 @@
 //
 
 //
-// Starts a program with the anti-tamper attribute and probes it afterwards, Harden takes SUSPEND_RESUME out of its DACL as well
+// Starts a program with the anti-tamper attribute, Harden takes SUSPEND_RESUME out of its DACL as well and Probe probes it afterwards
 //
-bool OsiRun(const std::vector<std::string>& Command, bool Harden);
+bool OsiRun(const std::vector<std::string>& Command, bool Harden, bool Probe);
 
 //
 // Prints if a process is tamper protected, then tries every right on it and its first thread to show what we still get
