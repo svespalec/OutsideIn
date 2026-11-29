@@ -1,10 +1,10 @@
 # OutsideIn
 
-This is the proof of concept for my post, [OutsideIn: Locking Admins Out of Your Windows 11 Process, and Getting Back In](https://vespalec.com/blog/outside-in).
+This is the proof of concept for my post: [OutsideIn: Locking Admins Out of Your Windows 11 Process, then Getting Back In](https://vespalec.com/blog/outside-in).
 
-OutsideIn is an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. It doesn't need a driver, admin rights or code signing, all it takes is one extra attribute at process creation. The protection also blocks window messages, hooks and simulated input from other processes.
+**OutsideIn** is an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. It doesn't need a driver, admin rights or code signing, all it takes is one extra attribute at process creation. The protection also blocks window messages and simulated input from other processes.
 
-I did manage to get around it though! Attaching as a debugger still gets you a handle with full memory access, and that doesn't need admin either. `attach` does that, and `run --harden` closes the hole again with a DACL.
+I did manage to get around it though. You can still attach to a protected process as a debugger with nothing but a `PROCESS_SUSPEND_RESUME` handle, and the kernel then gives you a new handle with full memory access. You don't need admin for any of it. `attach` does this for you, and `run --harden` closes the hole again with a DACL.
 
 ## Demo
 
@@ -19,51 +19,7 @@ OutsideIn attach <pid>                   get in anyway by attaching as a debugge
 OutsideIn ifeo on|off <image.exe>        protect every launch of an image name (needs admin)
 ```
 
-`run` probes the new process right after starting it, so you can see exactly what the kernel refuses. `--no-probe` skips that, and `--harden` is explained [further down](#closing-it-again). Every command has its own `--help` too.
-
-## Getting back in
-
-`probe` shows every open that touches memory being refused, and `attach` ends up with that access anyway. This is from an unelevated prompt, with the thread handle's list cut out to keep it short:
-
-```
-Opening process 34184 the normal way
-  VM_READ                    denied by anti-tamper
-
-[INFO] Attached as a debugger using nothing but a SUSPEND_RESUME handle
-
-Process handle from the debug event (access 0x12367b)
-  QUERY_LIMITED_INFORMATION  granted
-  QUERY_INFORMATION          granted
-  TERMINATE                  granted
-  SUSPEND_RESUME             not included
-  VM_READ                    granted
-  VM_WRITE                   granted
-  VM_OPERATION               granted
-  CREATE_THREAD              granted
-  DUP_HANDLE                 granted
-  SET_INFORMATION            granted
-  WRITE_DAC                  not included
-
-[INFO] Read "MZ" from the image base at 0x7ff7c3c90000
-[INFO] Wrote "OutsideIn" into a new page at 0x21675ba0000 and read it back
-[INFO] Detached, pid 34184 keeps running
-```
-
-A debugger attach only needs `PROCESS_SUSPEND_RESUME`, and the protection leaves that right to the owning user and to admins. The kernel then opens the process and its first thread for the debugger, and the kernel's own opens skip the anti-tamper check.
-
-Normal debuggers do get refused, but only because `DebugActiveProcess` asks for memory access before it attaches, so `attach` calls `NtDebugActiveProcess` directly.
-
-## Closing it again
-
-`run --harden` also gives the new process a DACL that only leaves its own user query, terminate and wait. Without `PROCESS_SUSPEND_RESUME` there's no handle to attach with:
-
-```
-[ERROR] Pid 33160 won't give out SUSPEND_RESUME, so there's no handle to attach with
-```
-
-Normally a DACL like that is worth nothing, because the owner of a process can always open it with `WRITE_DAC` and write a new one. On a protected process that open gets refused by the anti-tamper check, so the DACL sticks, and an elevated prompt gets refused the same way.
-
-Whoever starts the process still gets a handle with `PROCESS_SUSPEND_RESUME` back though, and SYSTEM has to keep full access or the process won't start, so `attach` still works from a SYSTEM prompt.
+`run` probes the new process right after starting it, so you can see exactly what the kernel refuses. `--no-probe` skips that, and `--harden` also takes `PROCESS_SUSPEND_RESUME` out of its DACL so `attach` stops working on it. Every command has its own `--help` too.
 
 ## Requirements
 
@@ -88,7 +44,7 @@ It's here for research and for the people defending against it. I don't condone 
 
 ## Credit
 
-If you use this code or the technique anywhere, credit [svespalec](https://github.com/svespalec) and link back to this repo or the write-up.
+If you use this code or the technique anywhere, please credit [svespalec](https://github.com/svespalec) and link back to this repo or the write-up.
 
 ## License
 
