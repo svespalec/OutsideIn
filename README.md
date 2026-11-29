@@ -1,6 +1,6 @@
 # OutsideIn
 
-This is the proof of concept for my post: [OutsideIn: Locking Admins Out of Your Windows 11 Process, then Getting Back In](https://vespalec.com/blog/outside-in).
+This is the proof of concept for my post: [Windows 11 Quietly Added a Way to Lock Admins Out of Your Process, and I Broke It](https://vespalec.com/blog/outside-in).
 
 **OutsideIn** is an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. It doesn't need a driver, admin rights or code signing, all it takes is one extra attribute at process creation. The protection also blocks window messages and simulated input from other processes.
 
