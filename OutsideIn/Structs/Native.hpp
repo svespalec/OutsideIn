@@ -1,17 +1,19 @@
 #pragma once
 
 //
-// FYI, none of this is in the SDK. The values come from ntoskrnl and KernelBase 10.0.26100.9974
+// FYI, SDKs older than September 2026 have none of this, and the newer ones only have part of it under their own names
+// The values come from ntoskrnl and KernelBase 10.0.26100.9974
 //
 
 //
 // Attribute number 36 with PROC_THREAD_ATTRIBUTE_INPUT set, this is what carries the policy into CreateProcess
-// The public symbols call number 36 PsAttributeIsolationConfiguration
+// The public symbols call number 36 PsAttributeIsolationConfiguration, the SDK has it as PROC_THREAD_ATTRIBUTE_ISOLATION_CONFIGURATION
 //
 constexpr DWORD_PTR PROC_THREAD_ATTRIBUTE_ANTI_TAMPER = 0x20024;
 
 //
-// The struct name is mine, the fields are named after where the kernel puts them in _SE_ANTITAMPER_POLICY (that one is in the public symbols)
+// The SDK has this as SECURITY_ISOLATION_CONFIGURATION, the names here are mine
+// The fields are named after where the kernel puts them in _SE_ANTITAMPER_POLICY (that one is in the public symbols)
 // DebugPolicy    bit 0 AllowDebugging
 // UiPolicy       bit 0 BlockUiAccess, then AllowExternalHook, AllowHandleAccess, AllowWindowMessages, AllowSyntheticInput
 // ProcessPolicy  bit 0 NeverInheritFromParent, then AllowInheritFromAnyIdentity, ShareInstanceWithChildren
@@ -40,7 +42,7 @@ constexpr ULONGLONG ANTI_TAMPER_OPTIONS_ENABLE = 1;
 //
 // Token information classes that came with the feature, they say if a process is protected and who it is
 // Windows builds without the feature reject them, which makes for an easy way to check if it's there
-// phnt has the same four as TokenHasTamperProtection, TokenAppIdentitySid, TokenAppInstanceSid and TokenAppSuiteSid
+// The SDK and phnt have the same four as TokenHasTamperProtection, TokenAppIdentitySid, TokenAppInstanceSid and TokenAppSuiteSid
 //
 constexpr auto TokenIsTamperProtected = static_cast<TOKEN_INFORMATION_CLASS>(53);
 constexpr auto TokenTamperAppSid = static_cast<TOKEN_INFORMATION_CLASS>(54);

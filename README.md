@@ -25,7 +25,7 @@ OutsideIn ifeo on|off <image.exe>        protect every launch of an image name (
 
 Windows 11 24H2 or newer, updated to September 2026 or later.
 
-None of what it uses is in the Windows SDK, so the definitions are all in [`Native.hpp`](OutsideIn/Structs/Native.hpp). The values are from ntoskrnl 10.0.26100.9974.
+Most of what it uses isn't in the Windows SDK, and the rest only since September 2026, so the definitions are all in [`Native.hpp`](OutsideIn/Structs/Native.hpp). The values are from ntoskrnl 10.0.26100.9974.
 
 ## Building
 
