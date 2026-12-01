@@ -2,9 +2,9 @@
 
 This is the proof of concept for my post: [Windows 11 Quietly Added a Way to Lock Admins Out of Your Process, and I Broke It](https://vespalec.com/blog/outside-in).
 
-**OutsideIn** is an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. It doesn't need a driver, admin rights or code signing, all it takes is one extra attribute at process creation. The protection also blocks window messages and simulated input from other processes.
+**OutsideIn** is an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. It needs no driver, no admin rights and no code signing, only one extra attribute at process creation. It also blocks window messages and simulated input from other processes.
 
-I did manage to get around it though. You can still attach to a protected process as a debugger with nothing but a `PROCESS_SUSPEND_RESUME` handle, and the kernel then gives you a new handle with full memory access. You don't need admin for any of it. `attach` does this for you, and `run --harden` closes the hole again with a DACL.
+I also found a way around it (and a fix). A `PROCESS_SUSPEND_RESUME` handle is enough to attach to a protected process as a debugger, and the kernel then gives you a new handle with full memory access. None of that needs admin. `attach` does this for you, and `run --harden` closes the hole with a DACL.
 
 ## Demo
 

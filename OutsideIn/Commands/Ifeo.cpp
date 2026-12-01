@@ -13,14 +13,26 @@ bool OsiIfeo(bool Enable, std::string_view Image)
 
 	const std::string Key = std::format("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\{}", Image);
 
-	//
-	// Turning it off only deletes our value, the key might hold other options for that image
-	//
-	const LSTATUS Status = Enable
-		? RegSetKeyValueA(
-			  HKEY_LOCAL_MACHINE, Key.c_str(), ANTI_TAMPER_OPTIONS, REG_QWORD, &ANTI_TAMPER_OPTIONS_ENABLE, sizeof(ANTI_TAMPER_OPTIONS_ENABLE))
-		: RegDeleteKeyValueA(
-			  HKEY_LOCAL_MACHINE, Key.c_str(), ANTI_TAMPER_OPTIONS);
+	LSTATUS Status{};
+
+	if (Enable)
+	{
+		Status = RegSetKeyValueA(
+			HKEY_LOCAL_MACHINE,
+			Key.c_str(),
+			ANTI_TAMPER_OPTIONS,
+			REG_QWORD,
+			&ANTI_TAMPER_OPTIONS_ENABLE,
+			sizeof(ANTI_TAMPER_OPTIONS_ENABLE)
+		);
+	}
+	else
+	{
+		//
+		// Turning it off only deletes our value, because the key might hold other options for that image
+		//
+		Status = RegDeleteKeyValueA(HKEY_LOCAL_MACHINE, Key.c_str(), ANTI_TAMPER_OPTIONS);
+	}
 
 	if (!Enable && Status == ERROR_FILE_NOT_FOUND)
 	{

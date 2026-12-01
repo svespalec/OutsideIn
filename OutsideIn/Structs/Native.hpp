@@ -7,7 +7,8 @@
 
 //
 // Attribute number 36 with PROC_THREAD_ATTRIBUTE_INPUT set, this is what carries the policy into CreateProcess
-// The public symbols call number 36 PsAttributeIsolationConfiguration, the SDK has it as PROC_THREAD_ATTRIBUTE_ISOLATION_CONFIGURATION
+// The public symbols call number 36 PsAttributeIsolationConfiguration
+// the SDK has it as PROC_THREAD_ATTRIBUTE_ISOLATION_CONFIGURATION
 //
 constexpr DWORD_PTR PROC_THREAD_ATTRIBUTE_ANTI_TAMPER = 0x20024;
 
@@ -34,7 +35,7 @@ static_assert(sizeof(ANTI_TAMPER_POLICY) == 28);
 
 //
 // REG_QWORD under an image's IFEO key that the kernel reads at process creation
-// It's twelve two-bit fields, one for each policy bit, and protection turns on when the lowest field is 1
+// It's twelve 2-bit fields, one for each policy bit, and protection turns on when the lowest field is 1
 //
 constexpr char ANTI_TAMPER_OPTIONS[] = "AntiTamperOptions";
 constexpr ULONGLONG ANTI_TAMPER_OPTIONS_ENABLE = 1;
@@ -55,7 +56,7 @@ constexpr auto TokenTamperSuiteSid = static_cast<TOKEN_INFORMATION_CLASS>(56);
 constexpr auto STATUS_ANTI_TAMPER_DENIED = static_cast<NTSTATUS>(0xC00001C0);
 
 //
-// All a protected process's creator is left with on the handle it gets back, which is terminate, suspend and query
+// All a protected process creator is left with on the handle it gets back, which is terminate, suspend and query
 //
 constexpr ACCESS_MASK ANTI_TAMPER_CREATOR_ACCESS = 0x101C01;
 
@@ -71,7 +72,7 @@ constexpr ACCESS_MASK ANTI_TAMPER_HARDENED_ACCESS = 0x101401;
 EXTERN_C NTSYSAPI NTSTATUS NTAPI RtlGetLastNtStatus();
 
 //
-// What DebugActiveProcess runs on underneath, also exported by ntdll without a header
+// What DebugActiveProcess runs underneath, also exported by ntdll without a header
 // We call these ourselves because DebugActiveProcess opens the process for memory access first, and that open gets refused
 //
 EXTERN_C NTSYSAPI NTSTATUS NTAPI DbgUiConnectToDbg();

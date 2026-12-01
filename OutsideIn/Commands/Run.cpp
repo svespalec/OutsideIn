@@ -43,15 +43,26 @@ DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, bool
 		return Error;
 	}
 
+	const LPSECURITY_ATTRIBUTES ProcessSecurity = Harden ? &Security : nullptr;
+	const DWORD CreationFlags = EXTENDED_STARTUPINFO_PRESENT;
+
 	//
-	// The attribute is the only special part, after that it's a completely normal CreateProcessA
+	// The attribute is the only special part. After that it's a normal CreateProcessA call
 	//
-	const bool Created =
-		UpdateProcThreadAttribute(
-			Attributes, 0, PROC_THREAD_ATTRIBUTE_ANTI_TAMPER, &Policy, sizeof(Policy), nullptr, nullptr) &&
-		CreateProcessA(
-			Application, CommandLine, Harden ? &Security : nullptr, nullptr, FALSE, EXTENDED_STARTUPINFO_PRESENT, nullptr, nullptr, &Startup.StartupInfo, Process
+	const BOOL Updated = UpdateProcThreadAttribute(
+		Attributes, 0, PROC_THREAD_ATTRIBUTE_ANTI_TAMPER,
+		&Policy, sizeof(Policy), nullptr, nullptr
+	);
+
+	bool Created{};
+
+	if (Updated)
+	{
+		Created = CreateProcessA(
+			Application, CommandLine, ProcessSecurity, nullptr, FALSE,
+			CreationFlags, nullptr, nullptr, &Startup.StartupInfo, Process
 		);
+	}
 
 	const DWORD Error = Created ? ERROR_SUCCESS : GetLastError();
 
@@ -76,7 +87,7 @@ bool OsiRun(const std::vector<std::string>& Command, bool Harden, bool Probe)
 	std::println("[INFO] Found {}", Application);
 
 	//
-	// Windows wants the child's arguments as one string, so glue them back together and quote the ones with spaces
+	// CreateProcessA takes the child's arguments as one string, so join them and quote the ones with spaces
 	//
 	std::string CommandLine{};
 
@@ -84,6 +95,7 @@ bool OsiRun(const std::vector<std::string>& Command, bool Harden, bool Probe)
 		CommandLine += Argument.contains(' ') ? std::format("\"{}\" ", Argument) : Argument + " ";
 
 	PROCESS_INFORMATION Process{};
+
 	const DWORD Error = OsiCreateProtectedProcess(Application.c_str(), CommandLine.data(), Harden, &Process);
 
 	if (Error != ERROR_SUCCESS)
@@ -93,7 +105,7 @@ bool OsiRun(const std::vector<std::string>& Command, bool Harden, bool Probe)
 	}
 
 	//
-	// Even we get cut down on the handle CreateProcessA hands back, so check that it really happened
+	// Even the handle CreateProcessA returns to us has reduced access, so check that the reduction happened
 	//
 	const ACCESS_MASK Access = OsiGrantedAccess(Process.hProcess);
 
@@ -106,7 +118,7 @@ bool OsiRun(const std::vector<std::string>& Command, bool Harden, bool Probe)
 	if (Probe)
 	{
 		//
-		// Now show what everyone else gets to do with it, us included
+		// Now show which access every caller gets on the process, including us
 		//
 		std::println("");
 		OsiProbe(Process.dwProcessId);

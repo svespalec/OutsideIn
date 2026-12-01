@@ -27,6 +27,7 @@ bool OsiProbe(DWORD Pid)
 	{
 		ULONG Protected = 0;
 		DWORD Length = 0;
+
 		GetTokenInformation(Token, TokenIsTamperProtected, &Protected, sizeof(Protected), &Length);
 
 		std::println("Process {} is {}", Pid, Protected ? "tamper protected" : "not tamper protected");

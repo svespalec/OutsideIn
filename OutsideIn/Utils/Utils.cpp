@@ -9,7 +9,7 @@ bool OsiIsFeaturePresent()
 	DWORD Length = 0;
 
 	//
-	// Builds without the feature don't know this token class, so asking about our own token is enough to tell
+	// Builds without the feature don't know this token class, so asking about our own token is enough to tell if the feature exists
 	//
 	return GetTokenInformation(GetCurrentProcessToken(), TokenIsTamperProtected, &Protected, sizeof(Protected), &Length);
 }
@@ -111,7 +111,7 @@ DWORD OsiFirstThread(DWORD Pid)
 	DWORD Tid = 0;
 
 	//
-	// The snapshot holds every thread on the system, so walk it until one belongs to our process
+	// The snapshot holds every thread on the system, we just walk until one belongs to our process
 	//
 	for (BOOL More = Thread32First(Snapshot, &Entry); More && !Tid; More = Thread32Next(Snapshot, &Entry))
 	{

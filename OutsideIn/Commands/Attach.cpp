@@ -6,8 +6,8 @@
 bool OsiAttach(DWORD Pid)
 {
 	//
-	// A debugger attach only needs SUSPEND_RESUME, and the anti-tamper table leaves that one to the owning user and admins
-	//
+  // A debugger attach only needs SUSPEND_RESUME, and the anti-tamper table still grants that right to the owning user and admins.
+  //
 	const HANDLE Process = OpenProcess(PROCESS_SUSPEND_RESUME, FALSE, Pid);
 
 	if (!Process && GetLastError() == ERROR_INVALID_PARAMETER)
@@ -34,7 +34,7 @@ bool OsiAttach(DWORD Pid)
 	}
 
 	//
-	// Show the front door is shut first, this is the open that anti-tamper refuses
+	// First show that the direct open fails. This is the open that anti-tamper refuses.
 	//
 	std::println("Opening process {} the normal way", Pid);
 	OsiPrintAccess("VM_READ", OpenProcess(PROCESS_VM_READ, FALSE, Pid));
@@ -56,8 +56,8 @@ bool OsiAttach(DWORD Pid)
 	}
 
 	//
-	// If we die before detaching, the process shouldn't die with us
-	//
+  // If we exit before detaching, the target process should keep running
+  //
 	DebugSetProcessKillOnExit(FALSE);
 
 	//
@@ -93,8 +93,10 @@ bool OsiAttach(DWORD Pid)
 	std::println("");
 
 	//
-	// A mask is just a number, so use the handle for real. Read the image header, then write to a page of our own and read it back
+	// The access mask is only a number, so test the handle by using it.
+	// Read the image header, then write to a page of our own and read it back
 	//
+
 	char Header[2]{};
 
 	if (ReadProcessMemory(Info.hProcess, Info.lpBaseOfImage, Header, sizeof(Header), nullptr))
@@ -115,9 +117,6 @@ bool OsiAttach(DWORD Pid)
 	if (Page)
 		VirtualFreeEx(Info.hProcess, Page, 0, MEM_RELEASE);
 
-	//
-	// Let go again, the process carries on like nothing happened
-	//
 	CloseHandle(Info.hThread);
 	CloseHandle(Info.hProcess);
 
