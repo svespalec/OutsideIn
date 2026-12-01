@@ -4,7 +4,7 @@ This is the proof of concept for my post: [Windows 11 Quietly Added a Way to Loc
 
 **OutsideIn** is an undocumented Windows 11 feature that lets an ordinary process lock other usermode software out of its memory, including anything running as admin. It needs no driver, no admin rights and no code signing, only one extra attribute at process creation. It also blocks window messages and simulated input from other processes.
 
-I also found a way around it (and a fix). A `PROCESS_SUSPEND_RESUME` handle is enough to attach to a protected process as a debugger, and the kernel then gives you a new handle with full memory access. None of that needs admin. `attach` does this for you, and `run --harden` closes the hole with a DACL.
+I also found a way around it (and a fix). A `PROCESS_SUSPEND_RESUME` handle is enough to attach to a protected process as a debugger, and the kernel then gives you a new handle with full memory access (none of which needs admin). `attach` does this for you, and `run --harden` closes the bypass with a DACL.
 
 ## Demo
 
@@ -19,7 +19,7 @@ OutsideIn attach <pid>                   get in anyway by attaching as a debugge
 OutsideIn ifeo on|off <image.exe>        protect every launch of an image name (needs admin)
 ```
 
-`run` probes the new process right after starting it, so you can see exactly what the kernel refuses. `--no-probe` skips that, and `--harden` also takes `PROCESS_SUSPEND_RESUME` out of its DACL so `attach` stops working on it. Every command has its own `--help` too.
+`run` probes the new process right after starting it, so you can see what the kernel refuses. `--no-probe` skips the probe. `--harden` also removes `PROCESS_SUSPEND_RESUME` from the new process's DACL, so `attach` stops working on it. Every command has its own `--help`.
 
 ## Requirements
 

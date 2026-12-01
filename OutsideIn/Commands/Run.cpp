@@ -4,9 +4,6 @@
 
 DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, bool Harden, PROCESS_INFORMATION* Process)
 {
-	//
-	// Ask how big a list with one attribute needs to be, then build it
-	//
 	SIZE_T Size = 0;
 	InitializeProcThreadAttributeList(nullptr, 1, 0, &Size);
 
@@ -26,14 +23,20 @@ DWORD OsiCreateProtectedProcess(const char* Application, char* CommandLine, bool
 	Startup.lpAttributeList = Attributes;
 
 	//
-	// Hardening is an ordinary DACL on the new process that leaves SUSPEND_RESUME out for us, so there's no handle to attach a debugger with
-	// The owner could normally just write a new DACL, but anti-tamper refuses the WRITE_DAC that takes
-	// SYSTEM has to keep everything, the process doesn't even start if csrss can't get at it
+	// Hardening is an ordinary DACL on the new process. Our own ACE leaves out SUSPEND_RESUME, so there's no handle to attach a debugger with
+	// The owner could normally just write a new DACL, but anti-tamper refuses the WRITE_DAC that would take
+	// SYSTEM has to keep everything, because the process doesn't even start if csrss can't get at it
 	//
 	SECURITY_ATTRIBUTES Security{};
 	Security.nLength = sizeof(Security);
 
-	const std::string Dacl = std::format("D:P(A;;{:#x};;;{})(A;;GA;;;SY)", ANTI_TAMPER_HARDENED_ACCESS, OsiTokenSid(GetCurrentProcessToken(), TokenUser));
+	const auto UserSid = OsiTokenSid(GetCurrentProcessToken(), TokenUser);
+
+	const std::string Dacl = std::format(
+		"D:P(A;;{:#x};;;{})(A;;GA;;;SY)",
+		ANTI_TAMPER_HARDENED_ACCESS,
+		UserSid
+	);
 
 	if (Harden && !ConvertStringSecurityDescriptorToSecurityDescriptorA(Dacl.c_str(), SDDL_REVISION_1, &Security.lpSecurityDescriptor, nullptr))
 	{
